@@ -1,0 +1,510 @@
+{
+  "info": {
+    "name": "Recipe App API",
+    "_postman_id": "recipe-app-api-mvp",
+    "description": "MVP backend API for the Recipe App. Includes auth, profiles, recipes, imports, uploads, sharing, saving, search and feed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"Password123!\",\n  \"displayName\": \"New User\",\n  \"username\": \"newuser\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.environment.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Marcus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marcus@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.environment.set('token', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Marcus Mdluli\",\n  \"bio\": \"Building my personal recipe library.\"\n}"
+            },
+            "url": "{{baseUrl}}/profiles/me"
+          }
+        },
+        {
+          "name": "Public Profile By Username",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/profiles/marcus"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recipes",
+      "item": [
+        {
+          "name": "Create Recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Garlic Butter Chicken Rice\",\n  \"description\": \"A simple chicken and rice dinner with garlic butter flavor.\",\n  \"mealType\": \"Dinner\",\n  \"cuisine\": \"Home Cooking\",\n  \"difficulty\": \"EASY\",\n  \"prepTimeMinutes\": 10,\n  \"cookTimeMinutes\": 25,\n  \"servings\": 4,\n  \"visibility\": \"PRIVATE\",\n  \"sourceType\": \"MANUAL\",\n  \"tags\": [\"chicken\", \"rice\", \"dinner\"],\n  \"ingredients\": [\n    {\n      \"name\": \"chicken breast\",\n      \"quantity\": 500,\n      \"unit\": \"g\",\n      \"note\": \"cubed\",\n      \"position\": 0,\n      \"isOptional\": false\n    },\n    {\n      \"name\": \"rice\",\n      \"quantity\": 2,\n      \"unit\": \"cups\",\n      \"position\": 1,\n      \"isOptional\": false\n    },\n    {\n      \"name\": \"garlic\",\n      \"quantity\": 3,\n      \"unit\": \"cloves\",\n      \"note\": \"minced\",\n      \"position\": 2,\n      \"isOptional\": false\n    }\n  ],\n  \"steps\": [\n    {\n      \"position\": 0,\n      \"instruction\": \"Season and cook the chicken until golden.\",\n      \"timerMinutes\": 10\n    },\n    {\n      \"position\": 1,\n      \"instruction\": \"Add garlic butter and cooked rice, then mix together.\",\n      \"timerMinutes\": 5\n    }\n  ],\n  \"images\": []\n}"
+            },
+            "url": "{{baseUrl}}/recipes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.recipe && json.recipe.id) pm.environment.set('recipeId', json.recipe.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "My Recipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/recipes/mine"
+          }
+        },
+        {
+          "name": "Saved Recipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/recipes/saved"
+          }
+        },
+        {
+          "name": "Public Recipes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/recipes/public"
+          }
+        },
+        {
+          "name": "Search Recipes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/recipes/search?q=chicken"
+          }
+        },
+        {
+          "name": "Get Recipe By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/recipes/{{recipeId}}"
+          }
+        },
+        {
+          "name": "Update Recipe Visibility To Public",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"visibility\": \"PUBLIC\"\n}"
+            },
+            "url": "{{baseUrl}}/recipes/{{recipeId}}"
+          }
+        },
+        {
+          "name": "Like Recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/recipes/{{recipeId}}/like"
+          }
+        },
+        {
+          "name": "Unlike Recipe",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/recipes/{{recipeId}}/like"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Imports",
+      "item": [
+        {
+          "name": "Import From Text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Creamy Garlic Pasta\\n\\nIngredients:\\n2 cups pasta\\n1 cup cream\\n2 cloves garlic\\nSalt\\n\\nSteps:\\nCook the pasta.\\nFry the garlic.\\nAdd cream.\\nMix everything together.\"\n}"
+            },
+            "url": "{{baseUrl}}/imports/text"
+          }
+        },
+        {
+          "name": "Import From Website Link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://www.allrecipes.com/recipe/24074/alysias-basic-meat-lasagna/\"\n}"
+            },
+            "url": "{{baseUrl}}/imports/link"
+          }
+        },
+        {
+          "name": "Import From YouTube Link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"\n}"
+            },
+            "url": "{{baseUrl}}/imports/link"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uploads",
+      "item": [
+        {
+          "name": "Upload Dish Image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/uploads/dish-image"
+          }
+        },
+        {
+          "name": "Add Image To Recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "isCover",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "altText",
+                  "value": "Dish photo",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/recipes/{{recipeId}}/images"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sharing",
+      "item": [
+        {
+          "name": "Create Share Link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"makeUnlisted\": true\n}"
+            },
+            "url": "{{baseUrl}}/recipes/{{recipeId}}/share"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.share && json.share.shareToken) pm.environment.set('shareToken', json.share.shareToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open Shared Recipe",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/share/{{shareToken}}"
+          }
+        },
+        {
+          "name": "Save Shared Recipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shareToken\": \"{{shareToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/recipes/{{recipeId}}/save"
+          }
+        },
+        {
+          "name": "Deactivate Share Link",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/share/{{shareToken}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed",
+      "item": [
+        {
+          "name": "Home Feed",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/feed/home"
+          }
+        },
+        {
+          "name": "Trending",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/feed/trending"
+          }
+        },
+        {
+          "name": "Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/feed/categories"
+          }
+        }
+      ]
+    }
+  ]
+}

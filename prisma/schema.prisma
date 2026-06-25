@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RecipeVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum RecipeSourceType {
+  MANUAL
+  TEXT_IMPORT
+  WEBSITE_LINK
+  YOUTUBE_LINK
+  OTHER_LINK
+}
+
+enum RecipeDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  role         UserRole   @default(USER)
+  status       UserStatus @default(ACTIVE)
+
+  profile      Profile?
+  recipes      Recipe[]      @relation("RecipeOwner")
+  savedRecipes SavedRecipe[]
+  likes        RecipeLike[]
+  shares       RecipeShare[] @relation("ShareCreator")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Profile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  displayName String
+  username    String  @unique
+  bio         String?
+  avatarUrl   String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Recipe {
+  id          String @id @default(uuid())
+  ownerId     String
+  title       String
+  slug        String @unique
+  description String?
+
+  mealType   String?
+  cuisine    String?
+  difficulty RecipeDifficulty @default(EASY)
+
+  prepTimeMinutes  Int?
+  cookTimeMinutes  Int?
+  totalTimeMinutes Int?
+  servings         Int @default(1)
+
+  visibility   RecipeVisibility @default(PRIVATE)
+  sourceType   RecipeSourceType @default(MANUAL)
+  sourceUrl    String?
+  originalText String?
+
+  tags String[] @default([])
+
+  owner       User               @relation("RecipeOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  images      RecipeImage[]
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+  savedBy     SavedRecipe[]
+  likes       RecipeLike[]
+  shares      RecipeShare[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([visibility])
+  @@index([title])
+}
+
+model RecipeImage {
+  id       String @id @default(uuid())
+  recipeId String
+  url      String
+  altText  String?
+  position Int    @default(0)
+  isCover  Boolean @default(false)
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([recipeId])
+}
+
+model RecipeIngredient {
+  id         String  @id @default(uuid())
+  recipeId   String
+  name       String
+  quantity   Float?
+  unit       String?
+  note       String?
+  position   Int
+  isOptional Boolean @default(false)
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([recipeId])
+}
+
+model RecipeStep {
+  id           String @id @default(uuid())
+  recipeId     String
+  position     Int
+  instruction  String
+  timerMinutes Int?
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([recipeId])
+}
+
+model SavedRecipe {
+  id               String  @id @default(uuid())
+  userId           String
+  recipeId         String
+  savedFromShareId String?
+
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe         Recipe       @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  savedFromShare RecipeShare? @relation(fields: [savedFromShareId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+  @@index([userId])
+  @@index([recipeId])
+}
+
+model RecipeLike {
+  id       String @id @default(uuid())
+  userId   String
+  recipeId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+  @@index([recipeId])
+}
+
+model RecipeShare {
+  id          String  @id @default(uuid())
+  recipeId    String
+  createdById String
+  shareToken  String  @unique
+  viewCount   Int     @default(0)
+  saveCount   Int     @default(0)
+  isActive    Boolean @default(true)
+  expiresAt   DateTime?
+
+  recipe    Recipe        @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdBy User          @relation("ShareCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  saves     SavedRecipe[]
+
+  createdAt DateTime @default(now())
+
+  @@index([recipeId])
+  @@index([createdById])
+}

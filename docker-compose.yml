@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: recipe-app-postgres
+    restart: always
+    ports:
+      - "5435:5432"
+    environment:
+      POSTGRES_USER: recipe_user
+      POSTGRES_PASSWORD: recipe_password
+      POSTGRES_DB: recipe_mvp_db
+    volumes:
+      - recipe_app_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  recipe_app_postgres_data:
